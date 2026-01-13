@@ -1,0 +1,58 @@
+.categoryItem {
+  margin-bottom: 0.5rem;
+  list-style: none;
+}
+
+.categoryLink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: #555;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.categoryLink:hover {
+  background-color: #e3f2fd;
+  color: #2196f3;
+  transform: translateX(5px);
+}
+
+.icon {
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+}
+
+.name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+.count {
+  font-size: 0.85rem;
+  color: #999;
+  font-weight: 400;
+}
+
+/* Style pour la catégorie active */
+.active .categoryLink {
+  background-color: #2196f3;
+  color: white;
+  font-weight: 600;
+}
+
+.active .categoryLink:hover {
+  background-color: #1976d2;
+  transform: translateX(5px);
+}
+
+.active .count {
+  color: rgba(255, 255, 255, 0.8);
+}
