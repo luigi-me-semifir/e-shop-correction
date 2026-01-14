@@ -1,14 +1,13 @@
 import styles from "./CategoryCard.module.css";
 
-function CategoryCard({ id, name, icon, count, isActive = false }) {
+function CategoryCard({ name, icon, count, isActive = false, onClick }) {
   return (
     <li className={`${styles.categoryItem} ${isActive ? styles.active : ""}`}>
-      <a href={`#${name.toLowerCase()}`} className={styles.categoryLink}>
+      <button className={styles.categoryLink} onClick={onClick}>
         <span className={styles.icon}>{icon}</span>
         <span className={styles.name}>{name}</span>
         <span className={styles.count}>({count})</span>
-        <span className={styles.count}>({id})</span>
-      </a>
+      </button>
     </li>
   );
 }

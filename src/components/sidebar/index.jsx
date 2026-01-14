@@ -1,7 +1,7 @@
 import CategoryCard from "../categoryCard";
 import styles from "./sidebar.module.css";
 
-function Sidebar() {
+function Sidebar({ activeCategory, onCategoryChange }) {
   const categories = [
     { id: 1, name: "Électronique", icon: "📱", count: 12, isActive: true },
     { id: 2, name: "Vêtements", icon: "👕", count: 8, isActive: false },
@@ -15,18 +15,15 @@ function Sidebar() {
       <h3 className={styles.title}> Catégories </h3>
       <ul className={styles.categoryList}>
         {categories.map((category) => (
-          <CategoryCard key={category.id} {...category} />
+          <CategoryCard
+            key={category.id}
+            name={category.name}
+            icon={category.icon}
+            count={category.count}
+            isActive={activeCategory === category.name}
+            onClick={() => onCategoryChange(category.name)}
+          />
         ))}
-        {/* <CategoryCard
-          name="Électronique"
-          icon="📱"
-          count={12}
-          isActive={true}
-        />
-        <CategoryCard name="Vêtements" icon="👕" count={8} isActive={false} />
-        <CategoryCard name="Maison" icon="🏠" count={15} isActive={false} />
-        <CategoryCard name="Sports" icon="⚽" count={6} isActive={false} />
-        <CategoryCard name="Livres" icon="📚" count={10} isActive={false} /> */}
       </ul>
     </aside>
   );

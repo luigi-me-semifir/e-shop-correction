@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Header from "./components/header";
 import Hero from "./components/hero";
 import ProductCard from "./components/productCard";
@@ -7,6 +8,13 @@ import Footer from "./components/footer";
 import Badge from "./components/badge";
 import styles from "./App.module.css";
 function App() {
+  // State pour le compteur du panier
+  const [cartCount, setCartCount] = useState(0);
+  const [activeCategory, setActiveCategory] = useState("Tous");
+  const [notification, setNotification] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [viewMode, setViewMode] = useState("grid");
+
   const products = [
     {
       id: 1,
@@ -63,9 +71,77 @@ function App() {
       category: "Vêtements",
     },
   ];
+
+  // Fonction pour ajouter un produit au panier
+  const handleAddToCart = (product) => {
+    setCartCount(cartCount + 1);
+    setNotification(`${product.title} ajouté au panier !`);
+
+    // NOUVEAU : Masquer la notification après 3 secondes
+    setTimeout(() => {
+      setNotification(null);
+    }, 3000);
+  };
+
+  // Fonction pour vider le panier avec confirmation
+  const handleClearCart = () => {
+    if (cartCount === 0) {
+      setNotification("Le panier est déjà vide !");
+      setTimeout(() => setNotification(null), 3000);
+      return;
+    }
+
+    // Demander confirmation
+    const confirmed = window.confirm(
+      `Voulez-vous vraiment vider le panier ? (${cartCount} article${
+        cartCount > 1 ? "s" : ""
+      })`
+    );
+
+    if (confirmed) {
+      setCartCount(0);
+      setNotification("Panier vidé avec succès !");
+      setTimeout(() => setNotification(null), 3000);
+    }
+  };
+
+  // NOUVEAU : Fonction pour changer de catégorie
+  const handleCategoryChange = (categoryName) => {
+    setActiveCategory(categoryName);
+    console.log(`Catégorie sélectionnée : ${categoryName}`);
+  };
+
+  // Gérer la recherche de produits
+  const handleSearchChange = (event) => {
+    setSearchTerm(event.target.value);
+  };
+
+  // NOUVEAU : Filtrer les produits selon la catégorie
+  const filteredProducts = products
+    .filter(
+      (product) =>
+        activeCategory === "Tous" || product.category === activeCategory
+    )
+    .filter((product) =>
+      product.title.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+  // Gérer le mode d'affichage
+  const handleViewModeChange = (mode) => {
+    setViewMode(mode);
+  };
+
   return (
     <div className={styles.app}>
-      <Header />
+      <Header
+        cartCount={cartCount}
+        onClearCart={handleClearCart}
+        searchTerm={searchTerm}
+        onSearchChange={handleSearchChange}
+      />
+      {notification && (
+        <div className={styles.notification}>✅ {notification}</div>
+      )}
       <main className={styles.main}>
         <Hero
           title="🎉 Offres du moment !"
@@ -73,31 +149,58 @@ function App() {
           buttonText="Découvrir les offres"
         />
         <section className={styles.productsSection}>
-          <h2 className={styles.sectionTitle}>Nos Produits</h2>{" "}
+          <h2 className={styles.sectionTitle}>
+            {searchTerm
+              ? `Résultats pour "${searchTerm}" (${filteredProducts.length})`
+              : activeCategory === "Tous"
+              ? "Nos Produits"
+              : `Catégorie : ${activeCategory}`}
+          </h2>
+          {/* NOUVEAU : Boutons de vue */}
+          <div className={styles.viewToggle}>
+            <button
+              className={`${styles.viewBtn} ${
+                viewMode === "grid" ? styles.viewBtnActive : ""
+              }`}
+              onClick={() => handleViewModeChange("grid")}
+              title="Vue grille"
+            >
+              ▦
+            </button>
+            <button
+              className={`${styles.viewBtn} ${
+                viewMode === "list" ? styles.viewBtnActive : ""
+              }`}
+              onClick={() => handleViewModeChange("list")}
+              title="Vue liste"
+            >
+              ☰
+            </button>
+          </div>
           <div className={styles.contentWrapper}>
-            <Sidebar />
-            <div className={styles.productsGrid}>
-              <ProductCard
-                product={products[0]}
-                badge={<Badge text="Nouveau" type="new" />}
-              />
-              <ProductCard
-                product={products[1]}
-                badge={<Badge text="Best-seller" type="bestseller" />}
-              />
-              <ProductCard
-                product={products[2]}
-                badge={<Badge text="-20%" type="promo" />}
-              />
-              <ProductCard product={products[3]} />
-              <ProductCard
-                product={products[4]}
-                badge={<Badge text="Nouveau" type="new" />}
-              />
-              <ProductCard
-                product={products[5]}
-                badge={<Badge text="-15%" type="promo" />}
-              />
+            <Sidebar
+              activeCategory={activeCategory}
+              onCategoryChange={handleCategoryChange}
+            />
+            <div
+              className={
+                viewMode === "grid" ? styles.productsGrid : styles.productsList
+              }
+            >
+              {filteredProducts.length > 0 ? (
+                filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onAddToCart={() => handleAddToCart(product)}
+                  />
+                ))
+              ) : (
+                <div className={styles.noResults}>
+                  <p>😕 Aucun produit trouvé</p>
+                  <p>Essayez d'autres mots-clés ou parcourez nos catégories</p>
+                </div>
+              )}
             </div>
           </div>
         </section>
